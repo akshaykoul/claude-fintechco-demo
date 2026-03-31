@@ -44,13 +44,13 @@ claude-fintechco-demo/
 pip3 install -r requirements.txt
 
 # Start Flask dashboard (main command for demo)
-FRED_API_KEY=<your-fred-key> ANTHROPIC_API_KEY=<your-anthropic-key> python3 src/api.py
+source .env && python3 src/api.py
 
 # Refresh cached data from FRED (run before demo)
-FRED_API_KEY=<your-fred-key> python3 src/refresh_data.py
+source .env && python3 src/refresh_data.py
 
 # Run CLI demo pipeline
-FRED_API_KEY=<your-fred-key> python3 src/demo.py
+source .env && python3 src/demo.py
 
 # Run tests
 pytest tests/
