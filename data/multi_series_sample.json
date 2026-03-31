@@ -1,0 +1,670 @@
+{
+  "series": {
+    "UNRATE": {
+      "title": "Unemployment Rate",
+      "units": "Percent",
+      "observations": [
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2023-03-01",
+          "value": "3.5"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2023-04-01",
+          "value": "3.4"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2023-05-01",
+          "value": "3.6"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2023-06-01",
+          "value": "3.6"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2023-07-01",
+          "value": "3.5"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2023-08-01",
+          "value": "3.7"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2023-09-01",
+          "value": "3.7"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2023-10-01",
+          "value": "3.9"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2023-11-01",
+          "value": "3.7"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2023-12-01",
+          "value": "3.8"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2024-01-01",
+          "value": "3.7"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2024-02-01",
+          "value": "3.9"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2024-03-01",
+          "value": "3.9"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2024-04-01",
+          "value": "3.9"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2024-05-01",
+          "value": "3.9"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2024-06-01",
+          "value": "4.1"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2024-07-01",
+          "value": "4.2"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2024-08-01",
+          "value": "4.2"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2024-09-01",
+          "value": "4.1"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2024-10-01",
+          "value": "4.1"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2024-11-01",
+          "value": "4.2"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2024-12-01",
+          "value": "4.1"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2025-01-01",
+          "value": "4.0"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2025-02-01",
+          "value": "4.2"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2025-03-01",
+          "value": "4.2"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2025-04-01",
+          "value": "4.2"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2025-05-01",
+          "value": "4.3"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2025-06-01",
+          "value": "4.1"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2025-07-01",
+          "value": "4.3"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2025-08-01",
+          "value": "4.3"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2025-09-01",
+          "value": "4.4"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2025-10-01",
+          "value": "."
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2025-11-01",
+          "value": "4.5"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2025-12-01",
+          "value": "4.4"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2026-01-01",
+          "value": "4.3"
+        },
+        {
+          "realtime_start": "2026-03-06",
+          "realtime_end": "2026-03-06",
+          "date": "2026-02-01",
+          "value": "4.4"
+        }
+      ]
+    },
+    "CPIAUCSL": {
+      "title": "CPI Inflation (YoY)",
+      "units": "Percent",
+      "observations": [
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2023-03-01",
+          "value": "4.91772"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2023-04-01",
+          "value": "4.95008"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2023-05-01",
+          "value": "4.13185"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2023-06-01",
+          "value": "3.07062"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2023-07-01",
+          "value": "3.28775"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2023-08-01",
+          "value": "3.72250"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2023-09-01",
+          "value": "3.68721"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2023-10-01",
+          "value": "3.25127"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2023-11-01",
+          "value": "3.13335"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2023-12-01",
+          "value": "3.31591"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2024-01-01",
+          "value": "3.08834"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2024-02-01",
+          "value": "3.15707"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2024-03-01",
+          "value": "3.48683"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2024-04-01",
+          "value": "3.36080"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2024-05-01",
+          "value": "3.24428"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2024-06-01",
+          "value": "2.97026"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2024-07-01",
+          "value": "2.94148"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2024-08-01",
+          "value": "2.60714"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2024-09-01",
+          "value": "2.42648"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2024-10-01",
+          "value": "2.57884"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2024-11-01",
+          "value": "2.71947"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2024-12-01",
+          "value": "2.87069"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2025-01-01",
+          "value": "2.99098"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2025-02-01",
+          "value": "2.80158"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2025-03-01",
+          "value": "2.38198"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2025-04-01",
+          "value": "2.32539"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2025-05-01",
+          "value": "2.37727"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2025-06-01",
+          "value": "2.68045"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2025-07-01",
+          "value": "2.74262"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2025-08-01",
+          "value": "2.93859"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2025-09-01",
+          "value": "3.02257"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2025-10-01",
+          "value": "."
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2025-11-01",
+          "value": "2.69644"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2025-12-01",
+          "value": "2.65330"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2026-01-01",
+          "value": "2.39120"
+        },
+        {
+          "realtime_start": "2026-03-22",
+          "realtime_end": "2026-03-22",
+          "date": "2026-02-01",
+          "value": "2.43400"
+        }
+      ]
+    },
+    "FEDFUNDS": {
+      "title": "Federal Funds Effective Rate",
+      "units": "Percent",
+      "observations": [
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2023-03-01",
+          "value": "4.65"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2023-04-01",
+          "value": "4.83"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2023-05-01",
+          "value": "5.06"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2023-06-01",
+          "value": "5.08"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2023-07-01",
+          "value": "5.12"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2023-08-01",
+          "value": "5.33"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2023-09-01",
+          "value": "5.33"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2023-10-01",
+          "value": "5.33"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2023-11-01",
+          "value": "5.33"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2023-12-01",
+          "value": "5.33"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2024-01-01",
+          "value": "5.33"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2024-02-01",
+          "value": "5.33"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2024-03-01",
+          "value": "5.33"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2024-04-01",
+          "value": "5.33"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2024-05-01",
+          "value": "5.33"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2024-06-01",
+          "value": "5.33"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2024-07-01",
+          "value": "5.33"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2024-08-01",
+          "value": "5.33"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2024-09-01",
+          "value": "5.13"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2024-10-01",
+          "value": "4.83"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2024-11-01",
+          "value": "4.64"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2024-12-01",
+          "value": "4.48"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2025-01-01",
+          "value": "4.33"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2025-02-01",
+          "value": "4.33"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2025-03-01",
+          "value": "4.33"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2025-04-01",
+          "value": "4.33"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2025-05-01",
+          "value": "4.33"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2025-06-01",
+          "value": "4.33"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2025-07-01",
+          "value": "4.33"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2025-08-01",
+          "value": "4.33"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2025-09-01",
+          "value": "4.22"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2025-10-01",
+          "value": "4.09"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2025-11-01",
+          "value": "3.88"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2025-12-01",
+          "value": "3.72"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2026-01-01",
+          "value": "3.64"
+        },
+        {
+          "realtime_start": "2026-03-02",
+          "realtime_end": "2026-03-02",
+          "date": "2026-02-01",
+          "value": "3.64"
+        }
+      ]
+    }
+  }
+}

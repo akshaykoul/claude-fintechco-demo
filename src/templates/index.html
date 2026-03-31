@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinTechCo — Economic Risk Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #f5f2ee;
+      --surface:    #ffffff;
+      --surface-2:  #ede9e3;
+      --border:     #ddd8d0;
+      --border-2:   #cac4bb;
+      --muted:      #a09890;
+      --subtle:     #6b6560;
+      --text:       #1a1816;
+      --bright:     #0d0b0a;
+      --accent:     #c96442;
+      --low:        #15803d;
+      --low-dim:    rgba(21,128,61,0.10);
+      --medium:     #b45309;
+      --medium-dim: rgba(180,83,9,0.10);
+      --high:       #b91c1c;
+      --high-dim:   rgba(185,28,28,0.10);
+      --blue:       #2563c8;
+    }
+
+    body {
+      background: var(--bg);
+      background-image:
+        radial-gradient(ellipse 70% 50% at 5% 5%,  rgba(201,100,66,0.05) 0%, transparent 55%),
+        radial-gradient(ellipse 50% 70% at 95% 95%, rgba(37,99,200,0.04) 0%, transparent 55%);
+      color: var(--text);
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 300;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 48px;
+      height: 54px;
+      background: rgba(245,242,238,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Instrument Serif', serif;
+      font-size: 16px;
+      color: var(--bright);
+    }
+
+    .logo-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      color: #fff;
+    }
+
+    .header-mid {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--low);
+      animation: pulse-dot 2.8s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(22,163,74,0.5); }
+      50%       { box-shadow: 0 0 0 5px rgba(22,163,74,0); }
+    }
+
+    .header-badge {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--subtle);
+      letter-spacing: 0.04em;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .header-range {
+      padding: 3px 10px;
+      border: 1px solid var(--border-2);
+      border-radius: 3px;
+      color: var(--subtle);
+      letter-spacing: 0.03em;
+    }
+
+    /* ── Layout ── */
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 48px 32px 88px;
+    }
+
+    .page-head {
+      margin-bottom: 32px;
+    }
+
+    .page-head h1 {
+      font-family: 'Instrument Serif', serif;
+      font-size: 40px;
+      font-weight: 400;
+      color: var(--bright);
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+    }
+
+    .page-head-sub {
+      margin-top: 5px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    /* ── Joined panel system ── */
+    /* Cards that share a border rather than having a gap */
+    .panel-group {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .panel-group-row {
+      display: grid;
+    }
+
+    .panel-group-row + .panel-group-row {
+      border-top: 1px solid var(--border);
+    }
+
+    .panel {
+      background: var(--surface);
+      padding: 28px 32px;
+    }
+
+    .panel + .panel {
+      border-left: 1px solid var(--border);
+    }
+
+    .card-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    /* ── Hero row ── */
+    .hero-row {
+      grid-template-columns: 320px 1fr;
+    }
+
+    /* Risk panel */
+    .risk-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 230px;
+    }
+
+    .risk-verdict {
+      font-family: 'Instrument Serif', serif;
+      font-size: 58px;
+      letter-spacing: -0.03em;
+      line-height: 0.9;
+      transition: color 0.5s, text-shadow 0.5s;
+    }
+
+    .risk-verdict.LOW    { color: var(--low);    text-shadow: 0 0 50px rgba(22,163,74,0.22); }
+    .risk-verdict.MEDIUM { color: var(--medium); text-shadow: 0 0 50px rgba(217,119,6,0.22); }
+    .risk-verdict.HIGH   { color: var(--high);   text-shadow: 0 0 50px rgba(220,38,38,0.22); }
+
+    .risk-reading {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      color: var(--subtle);
+      margin-top: 10px;
+      letter-spacing: 0.02em;
+    }
+
+    .thresh-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .thresh-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+    }
+
+    .thresh-pip {
+      width: 20px;
+      height: 2px;
+      border-radius: 1px;
+    }
+
+    /* Insight panel */
+    .insight-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .insight-quote {
+      font-family: 'Instrument Serif', serif;
+      font-style: italic;
+      font-size: 17px;
+      color: var(--bright);
+      line-height: 1.6;
+      letter-spacing: -0.01em;
+      flex: 1;
+    }
+
+    .insight-stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      margin-top: 22px;
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+    }
+
+    .insight-stat {
+      padding-right: 20px;
+    }
+
+    .insight-stat + .insight-stat {
+      padding-left: 20px;
+      border-left: 1px solid var(--border);
+    }
+
+    .i-stat-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .i-stat-value {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 18px;
+      font-weight: 400;
+      color: var(--bright);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .i-stat-value.up   { color: var(--high); }
+    .i-stat-value.down { color: var(--low);  }
+
+    .i-stat-sub {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+      letter-spacing: 0.02em;
+    }
+
+    /* ── Trend chart ── */
+    .trend-panel {
+      /* full row */
+    }
+
+    .chart-scroll-outer {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding-bottom: 4px;
+    }
+
+    .chart-scroll-outer::-webkit-scrollbar { height: 3px; }
+    .chart-scroll-outer::-webkit-scrollbar-track { background: var(--surface-2); border-radius: 2px; }
+    .chart-scroll-outer::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 2px; }
+    .chart-scroll-outer::-webkit-scrollbar-thumb:hover { background: var(--subtle); }
+
+    .chart-scroll-inner {
+      position: relative;
+      height: 270px;
+    }
+
+    .scroll-hint {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      text-align: right;
+      margin-bottom: 10px;
+      opacity: 1;
+      transition: opacity 0.7s ease;
+    }
+
+    .scroll-hint.faded { opacity: 0; pointer-events: none; }
+
+    .scroll-hint-arrow {
+      display: inline-block;
+      animation: nudge 1.9s ease-in-out infinite;
+    }
+
+    @keyframes nudge {
+      0%, 100% { transform: translateX(0); }
+      50%       { transform: translateX(5px); }
+    }
+
+    /* ── Analysis row ── */
+    .analysis-row {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    /* Correlation inline */
+    .corr-inline {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 18px;
+    }
+
+    .corr-num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 30px;
+      font-weight: 300;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .corr-neg { color: var(--low); }
+    .corr-pos { color: var(--high); }
+    .corr-neu { color: var(--muted); }
+
+    .corr-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .corr-text {
+      font-size: 12px;
+      color: var(--subtle);
+      line-height: 1.4;
+    }
+
+    /* Phillips dot legend */
+    .dot-legend {
+      display: flex;
+      justify-content: center;
+      gap: 22px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .dot-legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px;
+      color: var(--subtle);
+      letter-spacing: 0.03em;
+    }
+
+    .dot-legend-pip {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ── Full stats grid ── */
+    .full-stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .stats-col-title {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding-bottom: 8px;
+      margin-bottom: 6px;
+      border-bottom-width: 1px;
+      border-bottom-style: solid;
+    }
+
+    .stats-col-title.unemp { color: var(--accent); border-color: rgba(224,97,58,0.3); }
+    .stats-col-title.infl  { color: var(--blue);   border-color: rgba(93,143,239,0.3); }
+
+    .stats-micro-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .stats-micro-table td {
+      padding: 5.5px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .stats-micro-table td:first-child {
+      color: var(--muted);
+      font-family: 'IBM Plex Sans', sans-serif;
+    }
+
+    .stats-micro-table td:last-child {
+      text-align: right;
+      font-family: 'IBM Plex Mono', monospace;
+      font-weight: 400;
+      color: var(--text);
+    }
+
+    .stats-micro-table tr:last-child td { border-bottom: none; }
+
+    /* ── Distribution bar ── */
+    .dist-wrap { margin-bottom: 20px; }
+
+    .dist-bar {
+      display: flex;
+      height: 7px;
+      border-radius: 4px;
+      overflow: hidden;
+      background: var(--surface-2);
+      gap: 1px;
+      margin-bottom: 10px;
+    }
+
+    .dist-seg {
+      height: 100%;
+      transition: width 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .dist-seg.LOW    { background: var(--low); }
+    .dist-seg.MEDIUM { background: var(--medium); }
+    .dist-seg.HIGH   { background: var(--high); }
+
+    .dist-legend {
+      display: flex;
+      gap: 22px;
+    }
+
+    .dist-legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--subtle);
+    }
+
+    .dist-pip {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dist-pip.LOW    { background: var(--low); }
+    .dist-pip.MEDIUM { background: var(--medium); }
+    .dist-pip.HIGH   { background: var(--high); }
+
+    .dist-count { color: var(--text); }
+
+    /* ── History table ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      text-align: left;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0 14px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    thead th.sortable { cursor: pointer; user-select: none; }
+    thead th.sortable:hover { color: var(--subtle); }
+    thead th.sortable::after      { content: ' ⇅'; font-size: 9px; color: var(--border-2); }
+    thead th.sort-asc::after  { content: ' ↑'; color: var(--accent); }
+    thead th.sort-desc::after { content: ' ↓'; color: var(--accent); }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.1s;
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--surface-2); }
+
+    tbody td {
+      padding: 10px 14px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      color: var(--subtle);
+    }
+
+    tbody td:first-child { color: var(--text); }
+
+    /* ── Pills ── */
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 3px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    .pill-LOW    { background: var(--low-dim);    color: var(--low);    border: 1px solid rgba(22,163,74,0.2); }
+    .pill-MEDIUM { background: var(--medium-dim); color: var(--medium); border: 1px solid rgba(217,119,6,0.2); }
+    .pill-HIGH   { background: var(--high-dim);   color: var(--high);   border: 1px solid rgba(220,38,38,0.2); }
+
+    /* ── Chat panel ── */
+    .chat-messages {
+      height: 340px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 4px 0 8px;
+      margin-bottom: 16px;
+    }
+
+    .chat-messages::-webkit-scrollbar { width: 4px; }
+    .chat-messages::-webkit-scrollbar-track { background: transparent; }
+    .chat-messages::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 2px; }
+
+    .chat-msg {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      max-width: 82%;
+    }
+
+    .chat-msg.user {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .chat-msg.assistant { align-self: flex-start; }
+
+    .chat-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 500;
+      flex-shrink: 0;
+      margin-bottom: 2px;
+    }
+
+    .chat-msg.assistant .chat-avatar {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .chat-msg.user .chat-avatar {
+      background: var(--surface-2);
+      border: 1px solid var(--border-2);
+      color: var(--subtle);
+    }
+
+    .chat-bubble {
+      padding: 10px 14px;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .chat-msg.assistant .chat-bubble {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 2px 10px 10px 10px;
+      color: var(--text);
+    }
+
+    .chat-msg.user .chat-bubble {
+      background: var(--accent);
+      color: #fff;
+      border-radius: 10px 2px 10px 10px;
+      font-family: 'IBM Plex Sans', sans-serif;
+    }
+
+    /* Typing dots */
+    .typing-dots {
+      display: flex;
+      gap: 5px;
+      padding: 4px 2px;
+      align-items: center;
+    }
+
+    .typing-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--muted);
+      animation: typing-bounce 1.3s ease-in-out infinite;
+    }
+
+    .typing-dot:nth-child(2) { animation-delay: 0.18s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.36s; }
+
+    @keyframes typing-bounce {
+      0%, 60%, 100% { opacity: 0.3; transform: translateY(0); }
+      30%            { opacity: 1;   transform: translateY(-5px); }
+    }
+
+    /* Suggestion chips */
+    .chat-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .chat-chip {
+      padding: 5px 12px;
+      border: 1px solid var(--border-2);
+      border-radius: 20px;
+      background: none;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--subtle);
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+      letter-spacing: 0.01em;
+    }
+
+    .chat-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(201,100,66,0.05);
+    }
+
+    /* Input row */
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chat-input {
+      flex: 1;
+      padding: 10px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .chat-input:focus { border-color: var(--accent); }
+    .chat-input::placeholder { color: var(--muted); }
+
+    .chat-send {
+      padding: 10px 20px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: opacity 0.15s;
+      white-space: nowrap;
+    }
+
+    .chat-send:hover    { opacity: 0.85; }
+    .chat-send:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* ── Loading state ── */
+    .loading {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      padding: 28px;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      padding: 0 0 48px;
+      margin-top: 12px;
+    }
+
+    /* ── Fade-in stagger ── */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(10px);
+      animation: fadeUp 0.45s ease forwards;
+    }
+
+    .d1 { animation-delay: 0.03s; }
+    .d2 { animation-delay: 0.09s; }
+    .d3 { animation-delay: 0.16s; }
+    .d4 { animation-delay: 0.24s; }
+    .d5 { animation-delay: 0.32s; }
+    .d6 { animation-delay: 0.40s; }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header>
+  <div class="logo">
+    <div class="logo-mark">F</div>
+    FinTechCo
+  </div>
+  <div class="header-mid">
+    <div class="live-dot"></div>
+    <span class="header-badge">LIVE · FRED API · UNRATE + CPIAUCSL</span>
+  </div>
+  <div class="header-right">
+    <span class="header-range" id="data-range">Loading…</span>
+    <span id="clock"></span>
+  </div>
+</header>
+
+<main>
+
+  <!-- Page heading -->
+  <div class="page-head fade-in d1">
+    <h1>Economic Risk Dashboard</h1>
+    <div class="page-head-sub">US Unemployment · Federal Reserve Economic Data</div>
+  </div>
+
+  <!-- ── Hero: Risk verdict + Insight ── -->
+  <div class="panel-group fade-in d2">
+    <div class="panel-group-row hero-row">
+
+      <!-- Risk verdict -->
+      <div class="panel risk-panel">
+        <div>
+          <div class="card-label">Current Risk Level</div>
+          <div class="risk-verdict" id="risk-badge">—</div>
+          <div class="risk-reading" id="risk-value"></div>
+        </div>
+        <div class="thresh-list">
+          <div class="thresh-row"><div class="thresh-pip" style="background:var(--low)"></div> &lt; 4.0% — LOW</div>
+          <div class="thresh-row"><div class="thresh-pip" style="background:var(--medium)"></div> 4.0 – 6.0% — MEDIUM</div>
+          <div class="thresh-row"><div class="thresh-pip" style="background:var(--high)"></div> &gt; 6.0% — HIGH</div>
+        </div>
+      </div>
+
+      <!-- Insight + inline stats -->
+      <div class="panel insight-panel">
+        <div>
+          <div class="card-label">Analysis</div>
+          <div class="insight-quote" id="insight-text">Loading…</div>
+        </div>
+        <div class="insight-stats-row">
+          <div class="insight-stat">
+            <div class="i-stat-label">Latest</div>
+            <div class="i-stat-value" id="stat-latest">—</div>
+            <div class="i-stat-sub" id="stat-as-of"></div>
+          </div>
+          <div class="insight-stat">
+            <div class="i-stat-label">vs 12 months ago</div>
+            <div class="i-stat-value" id="stat-yoy">—</div>
+            <div class="i-stat-sub" id="stat-yoy-dir"></div>
+          </div>
+          <div class="insight-stat">
+            <div class="i-stat-label">Trend</div>
+            <div class="i-stat-value" id="stat-trend">—</div>
+            <div class="i-stat-sub">3-month</div>
+          </div>
+          <div class="insight-stat">
+            <div class="i-stat-label">Data range</div>
+            <div class="i-stat-value" style="font-size:13px" id="stat-range">—</div>
+            <div class="i-stat-sub" id="stat-total"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Trend chart ── -->
+  <div class="panel-group fade-in d3">
+    <div class="panel trend-panel">
+      <div class="card-label">Unemployment Rate — 36-Month Trend</div>
+      <div class="scroll-hint" id="trend-scroll-hint">SCROLL TO EXPLORE ALL 36 MONTHS <span class="scroll-hint-arrow">→</span></div>
+      <div class="chart-scroll-outer" id="trend-chart-wrapper">
+        <div class="chart-scroll-inner" id="trend-chart-inner">
+          <canvas id="trend-chart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Analysis: Phillips + Full stats ── -->
+  <div class="panel-group fade-in d4">
+    <div class="panel-group-row analysis-row">
+
+      <!-- Phillips Curve -->
+      <div class="panel">
+        <div class="card-label">Phillips Curve — Inflation vs Unemployment</div>
+        <div class="corr-inline" id="corr-inline"><div class="loading">Loading…</div></div>
+        <canvas id="phillips-chart" height="150"></canvas>
+        <div class="dot-legend">
+          <div class="dot-legend-item"><div class="dot-legend-pip" style="background:var(--low)"></div> LOW &lt;4%</div>
+          <div class="dot-legend-item"><div class="dot-legend-pip" style="background:var(--medium)"></div> MEDIUM 4–6%</div>
+          <div class="dot-legend-item"><div class="dot-legend-pip" style="background:var(--high)"></div> HIGH &gt;6%</div>
+        </div>
+      </div>
+
+      <!-- Full stats -->
+      <div class="panel">
+        <div class="card-label">Summary Statistics — Both Series</div>
+        <div class="full-stats-grid" id="full-stats-grid">
+          <div class="loading">Loading…</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Risk History ── -->
+  <div class="panel-group fade-in d5">
+    <div class="panel">
+      <div class="card-label">Risk History</div>
+      <div class="dist-wrap">
+        <div class="dist-bar" id="dist-bar"></div>
+        <div class="dist-legend" id="dist-legend"><div class="loading">Loading…</div></div>
+      </div>
+      <div id="history-table"><div class="loading">Loading…</div></div>
+    </div>
+  </div>
+
+  <!-- ── Chat ── -->
+  <div class="panel-group fade-in d6">
+    <div class="panel">
+      <div class="card-label">Ask about the data</div>
+      <div class="chat-messages" id="chat-messages"></div>
+      <div class="chat-suggestions" id="chat-suggestions"></div>
+      <div class="chat-input-row">
+        <input
+          id="chat-input"
+          class="chat-input"
+          type="text"
+          placeholder="e.g. What's driving the current risk level?"
+          autocomplete="off"
+        />
+        <button id="chat-send" class="chat-send">SEND →</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="fade-in d6">
+    POWERED BY CLAUDE CODE &nbsp;·&nbsp; FEDERAL RESERVE ECONOMIC DATA (FRED) &nbsp;·&nbsp; UNRATE + CPIAUCSL
+  </footer>
+
+</main>
+
+<script>
+  // ── Clock ──
+  function tick() {
+    const now = new Date();
+    document.getElementById('clock').textContent =
+      now.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })
+      + '  ' + now.toLocaleTimeString('en-AU', { hour12: false });
+  }
+  tick(); setInterval(tick, 1000);
+
+  // ── Chart global defaults ──
+  Chart.defaults.font.family = "'IBM Plex Mono', monospace";
+  Chart.defaults.font.size   = 11;
+  Chart.defaults.color       = '#a09890';
+
+  const SURFACE = '#ffffff';
+  const BORDER  = '#ddd8d0';
+  const ACCENT  = '#c96442';
+  const BRIGHT  = '#3a3330';
+  const LOW_C   = '#15803d';
+  const MED_C   = '#b45309';
+  const HIGH_C  = '#b91c1c';
+  const BLUE_C  = '#2563c8';
+
+  // ── Insight + meta → hero stats ──
+  async function loadInsight() {
+    const [insight, meta] = await Promise.all([
+      fetch('/insight').then(r => r.json()),
+      fetch('/meta').then(r => r.json()),
+    ]);
+
+    document.getElementById('insight-text').textContent = insight.sentence;
+    document.getElementById('data-range').textContent   = `${meta.range} · ${meta.total}mo`;
+    document.getElementById('stat-latest').textContent  = meta.latest + '%';
+    document.getElementById('stat-as-of').textContent   = insight.as_of;
+
+    const yoySign = meta.yoy_change > 0 ? '+' : '';
+    const yoyEl   = document.getElementById('stat-yoy');
+    yoyEl.textContent = meta.yoy_change !== null ? yoySign + meta.yoy_change + '%' : '—';
+    yoyEl.classList.add(meta.yoy_change > 0 ? 'up' : meta.yoy_change < 0 ? 'down' : '');
+    document.getElementById('stat-yoy-dir').textContent = meta.yoy_direction;
+
+    const trendWord = insight.trend.replace('trending ', '');
+    document.getElementById('stat-trend').textContent = trendWord;
+    document.getElementById('stat-range').textContent = meta.range;
+    document.getElementById('stat-total').textContent = meta.total + ' months';
+  }
+
+  // ── Risk badge ──
+  async function loadRisk() {
+    const data  = await fetch('/risk/latest').then(r => r.json());
+    const badge = document.getElementById('risk-badge');
+    badge.textContent = data.risk;
+    badge.className   = 'risk-verdict ' + data.risk;
+    document.getElementById('risk-value').textContent = data.value + '% unemployment  ·  ' + data.date;
+  }
+
+  // ── Trend chart (scrollable) ──
+  async function loadTrendChart() {
+    const data = await fetch('/timeseries').then(r => r.json());
+
+    const wrapper = document.getElementById('trend-chart-wrapper');
+    const inner   = document.getElementById('trend-chart-inner');
+
+    const totalW = Math.max(data.length * 44, wrapper.offsetWidth || 700);
+    inner.style.width = totalW + 'px';
+
+    const canvas = document.getElementById('trend-chart');
+    canvas.width  = totalW;
+    canvas.height = 270;
+
+    // Scroll to latest on load
+    setTimeout(() => { wrapper.scrollLeft = wrapper.scrollWidth; }, 80);
+
+    // Fade hint after first scroll
+    wrapper.addEventListener('scroll', () => {
+      document.getElementById('trend-scroll-hint').classList.add('faded');
+    }, { once: true });
+
+    const threshLine = y => data.map(d => ({ x: d.date, y }));
+
+    new Chart(canvas, {
+      type: 'line',
+      data: {
+        datasets: [
+          {
+            label: 'Unemployment (%)',
+            data: data.map(d => ({ x: d.date, y: d.value })),
+            borderColor: ACCENT,
+            backgroundColor: 'rgba(224,97,58,0.08)',
+            borderWidth: 2.5,
+            pointRadius: 3.5,
+            pointHoverRadius: 7,
+            pointBackgroundColor: ACCENT,
+            pointBorderColor: SURFACE,
+            pointBorderWidth: 2,
+            tension: 0.35,
+            fill: true,
+          },
+          {
+            label: '3-Month Avg',
+            data: data.filter(d => d.ma3 !== null).map(d => ({ x: d.date, y: d.ma3 })),
+            borderColor: BRIGHT + '50',
+            borderWidth: 1.5,
+            borderDash: [4, 4],
+            pointRadius: 0,
+            pointHoverRadius: 4,
+            tension: 0.35,
+            fill: false,
+          },
+          {
+            label: '__medium',
+            data: threshLine(4),
+            borderColor: 'rgba(217,119,6,0.22)',
+            borderWidth: 1,
+            borderDash: [2, 7],
+            pointRadius: 0,
+            fill: false,
+          },
+          {
+            label: '__high',
+            data: threshLine(6),
+            borderColor: 'rgba(220,38,38,0.22)',
+            borderWidth: 1,
+            borderDash: [2, 7],
+            pointRadius: 0,
+            fill: false,
+          },
+        ]
+      },
+      options: {
+        responsive: false,
+        maintainAspectRatio: false,
+        animation: { duration: 900, easing: 'easeOutQuart' },
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: {
+              boxWidth: 10, padding: 18, color: '#78849a',
+              filter: item => !item.text.startsWith('__'),
+            }
+          },
+          tooltip: {
+            backgroundColor: '#1a1816',
+            titleColor: '#a09890',
+            bodyColor: '#f0ece8',
+            borderColor: '#3a3330',
+            borderWidth: 1,
+            padding: 13,
+            cornerRadius: 6,
+            callbacks: {
+              title: items => new Date(items[0].parsed.x).toLocaleDateString('en-AU', { month: 'long', year: 'numeric' }),
+              label: item => {
+                if (item.dataset.label.startsWith('__')) return null;
+                return `  ${item.dataset.label}: ${item.parsed.y.toFixed(1)}%`;
+              },
+              afterBody: items => {
+                const v = items[0].parsed.y;
+                return [' ', v >= 6 ? '⬤  HIGH RISK' : v >= 4 ? '◑  MEDIUM RISK' : '○  LOW RISK'];
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            type: 'time',
+            time: { unit: 'month', displayFormats: { month: 'MMM yy' } },
+            grid: { color: BORDER },
+            ticks: { maxRotation: 0 },
+            border: { color: BORDER },
+          },
+          y: {
+            min: 2.5,
+            grid: { color: BORDER },
+            ticks: { callback: v => v + '%', stepSize: 0.5 },
+            title: { display: true, text: 'Unemployment (%)', color: '#a09890' },
+            border: { color: BORDER },
+          }
+        }
+      }
+    });
+  }
+
+  // ── Phillips Curve ──
+  async function loadPhillipsChart() {
+    const data = await fetch('/scatter').then(r => r.json());
+
+    const riskColor = u => u >= 6 ? HIGH_C : u >= 4 ? MED_C : LOW_C;
+
+    const n   = data.length;
+    const sx  = data.reduce((a,d) => a + d.unemployment, 0);
+    const sy  = data.reduce((a,d) => a + d.inflation,    0);
+    const sx2 = data.reduce((a,d) => a + d.unemployment ** 2, 0);
+    const sxy = data.reduce((a,d) => a + d.unemployment * d.inflation, 0);
+    const slope     = (n*sxy - sx*sy) / (n*sx2 - sx**2);
+    const intercept = (sy - slope*sx) / n;
+    const xMin = Math.min(...data.map(d => d.unemployment));
+    const xMax = Math.max(...data.map(d => d.unemployment));
+
+    new Chart(document.getElementById('phillips-chart'), {
+      type: 'scatter',
+      data: {
+        datasets: [
+          {
+            label: 'Monthly observation',
+            data: data.map(d => ({
+              x: d.unemployment, y: d.inflation, date: d.date,
+              risk: d.unemployment >= 6 ? 'HIGH' : d.unemployment >= 4 ? 'MEDIUM' : 'LOW',
+            })),
+            backgroundColor: data.map(d => riskColor(d.unemployment) + 'cc'),
+            borderColor: SURFACE,
+            borderWidth: 1.5,
+            pointRadius: 6,
+            pointHoverRadius: 9,
+          },
+          {
+            label: 'Regression',
+            data: [
+              { x: xMin - 0.15, y: slope*(xMin-0.15) + intercept },
+              { x: xMax + 0.15, y: slope*(xMax+0.15) + intercept },
+            ],
+            type: 'line',
+            borderColor: BRIGHT + '28',
+            borderWidth: 1.5,
+            borderDash: [5, 4],
+            pointRadius: 0,
+            fill: false,
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        animation: { duration: 700 },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#1a1816',
+            titleColor: '#a09890',
+            bodyColor: '#f0ece8',
+            borderColor: '#3a3330',
+            borderWidth: 1,
+            padding: 13,
+            cornerRadius: 6,
+            filter: item => item.datasetIndex === 0,
+            callbacks: {
+              title: items => items[0].raw.date,
+              label: item => [
+                `  Unemployment: ${item.raw.x}%`,
+                `  Inflation (YoY): ${item.raw.y}%`,
+                `  Risk: ${item.raw.risk}`,
+              ]
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { color: BORDER },
+            ticks: { callback: v => v + '%' },
+            title: { display: true, text: 'Unemployment Rate (%)', color: '#a09890' },
+            border: { color: BORDER },
+          },
+          y: {
+            grid: { color: BORDER },
+            ticks: { callback: v => v + '%' },
+            title: { display: true, text: 'CPI Inflation YoY (%)', color: '#a09890' },
+            border: { color: BORDER },
+          }
+        }
+      }
+    });
+  }
+
+  // ── Correlation (inline in Phillips card) ──
+  async function loadCorrelation() {
+    const data = await fetch('/correlation').then(r => r.json());
+    const cls  = data.correlation < -0.3 ? 'corr-neg'
+               : data.correlation >  0.3 ? 'corr-pos' : 'corr-neu';
+    document.getElementById('corr-inline').innerHTML =
+      `<div class="corr-num ${cls}">${data.correlation}</div>
+       <div>
+         <div class="corr-label">Pearson Correlation</div>
+         <div class="corr-text">${data.interpretation}</div>
+       </div>`;
+  }
+
+  // ── Full statistics ──
+  async function loadFullStats() {
+    const data   = await fetch('/stats/full').then(r => r.json());
+    const labels = { count:'Count', mean:'Mean', std:'Std Dev', min:'Min',
+                     q1:'Q1', median:'Median', q3:'Q3', max:'Max' };
+    document.getElementById('full-stats-grid').innerHTML = [
+      ['unemployment', 'Unemployment Rate', 'unemp'],
+      ['inflation',    'CPI Inflation YoY', 'infl'],
+    ].map(([key, title, cls]) => {
+      const s = data[key];
+      if (!s) return '';
+      return `<div>
+        <div class="stats-col-title ${cls}">${title}</div>
+        <table class="stats-micro-table">
+          ${Object.entries(s).map(([k,v]) =>
+            `<tr><td>${labels[k]||k}</td><td>${v}%</td></tr>`).join('')}
+        </table>
+      </div>`;
+    }).join('');
+  }
+
+  // ── Distribution bar ──
+  async function loadDistribution() {
+    const data   = await fetch('/risk/distribution').then(r => r.json());
+    const levels = ['LOW', 'MEDIUM', 'HIGH'];
+    document.getElementById('dist-bar').innerHTML = levels.map(l =>
+      `<div class="dist-seg ${l}" style="width:${data[l].pct}%"></div>`
+    ).join('');
+    document.getElementById('dist-legend').innerHTML = levels.map(l =>
+      `<div class="dist-legend-item">
+        <div class="dist-pip ${l}"></div>
+        ${l} — <span class="dist-count">${data[l].count}mo</span>&nbsp;(${data[l].pct}%)
+      </div>`
+    ).join('');
+  }
+
+  // ── Sortable table ──
+  function makeSortable(tableEl) {
+    const headers = tableEl.querySelectorAll('th');
+    let sortCol = -1, sortAsc = true;
+    headers.forEach((th, col) => {
+      th.classList.add('sortable');
+      th.addEventListener('click', () => {
+        sortAsc = sortCol === col ? !sortAsc : true;
+        sortCol = col;
+        headers.forEach(h => h.classList.remove('sort-asc', 'sort-desc'));
+        th.classList.add(sortAsc ? 'sort-asc' : 'sort-desc');
+        const tbody = tableEl.querySelector('tbody');
+        const rows  = Array.from(tbody.querySelectorAll('tr'));
+        rows.sort((a, b) => {
+          const av = a.cells[col].dataset.val ?? a.cells[col].textContent.trim();
+          const bv = b.cells[col].dataset.val ?? b.cells[col].textContent.trim();
+          const an = parseFloat(av), bn = parseFloat(bv);
+          const cmp = isNaN(an) ? av.localeCompare(bv) : an - bn;
+          return sortAsc ? cmp : -cmp;
+        });
+        rows.forEach(r => tbody.appendChild(r));
+      });
+    });
+  }
+
+  // ── Risk history ──
+  async function loadHistory() {
+    const data = await fetch('/risk/history').then(r => r.json());
+    const rows = data.history.map(row =>
+      `<tr>
+        <td>${row.date}</td>
+        <td data-val="${row.value}">${row.value}%</td>
+        <td data-val="${row.risk}"><span class="pill pill-${row.risk}">${row.risk}</span></td>
+      </tr>`
+    ).join('');
+    document.getElementById('history-table').innerHTML =
+      `<table id="history-tbl">
+        <thead><tr><th>Date</th><th>Unemployment</th><th>Risk</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+    makeSortable(document.getElementById('history-tbl'));
+  }
+
+  // ── Chat ──
+  const SUGGESTIONS = [
+    "What's the current risk level?",
+    "How has unemployment trended?",
+    "What does the correlation mean?",
+    "Where are we vs last year?",
+    "When was risk highest?",
+  ];
+
+  const chatHistory = [];
+
+  function appendMsg(role, html) {
+    const area = document.getElementById('chat-messages');
+    const wrap = document.createElement('div');
+    wrap.className = `chat-msg ${role}`;
+    const initial = role === 'assistant' ? 'AI' : 'You';
+    wrap.innerHTML = `
+      <div class="chat-avatar">${initial}</div>
+      <div class="chat-bubble">${html}</div>
+    `;
+    area.appendChild(wrap);
+    area.scrollTop = area.scrollHeight;
+    return wrap;
+  }
+
+  function showTyping() {
+    const area = document.getElementById('chat-messages');
+    const wrap = document.createElement('div');
+    wrap.className = 'chat-msg assistant';
+    wrap.id = 'typing-indicator';
+    wrap.innerHTML = `
+      <div class="chat-avatar">AI</div>
+      <div class="chat-bubble">
+        <div class="typing-dots">
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+        </div>
+      </div>
+    `;
+    area.appendChild(wrap);
+    area.scrollTop = area.scrollHeight;
+  }
+
+  function hideTyping() {
+    const el = document.getElementById('typing-indicator');
+    if (el) el.remove();
+  }
+
+  async function sendMessage(text) {
+    text = text.trim();
+    if (!text) return;
+
+    const input = document.getElementById('chat-input');
+    const btn   = document.getElementById('chat-send');
+
+    // Hide suggestion chips after first use
+    const chips = document.getElementById('chat-suggestions');
+    if (chips) chips.style.display = 'none';
+
+    appendMsg('user', text);
+    chatHistory.push({ role: 'user', content: text });
+
+    input.value    = '';
+    input.disabled = true;
+    btn.disabled   = true;
+    showTyping();
+
+    try {
+      const res  = await fetch('/chat', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ message: text, history: chatHistory.slice(0, -1) }),
+      });
+      const data = await res.json();
+      hideTyping();
+      const reply = data.response || data.error || 'Sorry, something went wrong.';
+      appendMsg('assistant', reply);
+      chatHistory.push({ role: 'assistant', content: reply });
+    } catch (e) {
+      hideTyping();
+      appendMsg('assistant', 'Connection error — please try again.');
+    } finally {
+      input.disabled = false;
+      btn.disabled   = false;
+      input.focus();
+    }
+  }
+
+  // Wire up input + button
+  document.getElementById('chat-send').addEventListener('click', () =>
+    sendMessage(document.getElementById('chat-input').value));
+
+  document.getElementById('chat-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(e.target.value); }
+  });
+
+  // Render suggestion chips
+  document.getElementById('chat-suggestions').innerHTML = SUGGESTIONS.map(s =>
+    `<button class="chat-chip" onclick="sendMessage('${s}')">${s}</button>`
+  ).join('');
+
+  // Welcome message
+  appendMsg('assistant', 'Ask me anything about the unemployment data — risk level, trends, year-over-year, or what the Phillips Curve relationship means.');
+
+  // ── Boot ──
+  Promise.all([
+    loadInsight(), loadRisk(),
+    loadFullStats(), loadCorrelation(),
+    loadDistribution(), loadHistory(),
+    loadTrendChart(), loadPhillipsChart(),
+  ]);
+</script>
+
+</body>
+</html>
