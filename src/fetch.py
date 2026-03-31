@@ -74,3 +74,22 @@ def load_multi_sample() -> dict:
     """Load offline multi-series sample data."""
     with open(MULTI_DATA_PATH) as f:
         return json.load(f)
+
+
+def refresh_cache() -> bool:
+    """Fetch latest 36 months from FRED and overwrite both local cache files.
+    Returns True on success, False if FRED_API_KEY not set or request fails."""
+    try:
+        data = fetch_multi_series()
+        MULTI_DATA_PATH.write_text(json.dumps(data, indent=2))
+        unrate = data["series"]["UNRATE"]
+        sample = {
+            "series_id":    "UNRATE",
+            "observations": unrate["observations"],
+            "title":        unrate["title"],
+            "units":        unrate["units"],
+        }
+        SAMPLE_DATA_PATH.write_text(json.dumps(sample, indent=2))
+        return True
+    except Exception:
+        return False

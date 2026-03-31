@@ -2,37 +2,28 @@
 
 import json
 import os
+import threading
 from pathlib import Path
 
 import anthropic
 import pandas as pd
 from flask import Flask, jsonify, render_template, request, send_file
 
-from analyse import moving_average, summary_stats, to_dataframe
-from fetch import fetch_series, load_sample
-from risk import latest_score, score_series
+from analyse import load_multi_series, momentum, moving_average, summary_stats, to_dataframe, volatility
+from fetch import fetch_series, load_sample, refresh_cache
+from risk import composite_score, detect_trend, latest_score, score_series, score_with_trend
 
-MULTI_PATH = Path(__file__).parent.parent / "data" / "multi_series_sample.json"
-
-
-def load_multi_series():
-    """Load and clean both UNRATE and CPIAUCSL into a joined DataFrame."""
-    raw = json.loads(MULTI_PATH.read_text())["series"]
-
-    def clean(observations, name):
-        df = pd.DataFrame(observations)
-        df["date"]  = pd.to_datetime(df["date"])
-        df[name]    = pd.to_numeric(df["value"], errors="coerce")
-        return df.set_index("date")[[name]].dropna()
-
-    unrate = clean(raw["UNRATE"]["observations"],   "unemployment")
-    cpi    = clean(raw["CPIAUCSL"]["observations"], "inflation")
-    return unrate.join(cpi)
-
-CHART_PATH   = Path(__file__).parent.parent / "data" / "chart.png"
+CHART_PATH    = Path(__file__).parent.parent / "data" / "chart.png"
 PHILLIPS_PATH = Path(__file__).parent.parent / "data" / "phillips_curve.png"
 
 app = Flask(__name__)
+
+# ── Refresh cached data in the background at startup ──
+def _startup_refresh() -> None:
+    refresh_cache()
+
+if os.environ.get("FRED_API_KEY"):
+    threading.Thread(target=_startup_refresh, daemon=True).start()
 
 
 @app.route("/")
@@ -42,7 +33,6 @@ def index():
 
 @app.route("/chart")
 def chart():
-    """Serve the latest generated chart image."""
     if not CHART_PATH.exists():
         return "Chart not yet generated. Run demo.py first.", 404
     return send_file(CHART_PATH, mimetype="image/png")
@@ -50,7 +40,6 @@ def chart():
 
 @app.route("/phillips")
 def phillips():
-    """Serve the Phillips Curve chart image."""
     if not PHILLIPS_PATH.exists():
         return "Phillips Curve chart not yet generated. Run visualise.py first.", 404
     return send_file(PHILLIPS_PATH, mimetype="image/png")
@@ -63,42 +52,38 @@ def health():
 
 @app.route("/summary")
 def summary():
-    """Return summary stats using cached sample data."""
-    data = load_sample()
-    df = to_dataframe(data)
+    data  = load_sample()
+    df    = to_dataframe(data)
     stats = summary_stats(df)
     return jsonify({
         "series_id": data["series_id"],
-        "title": data.get("title", ""),
-        "units": data.get("units", ""),
-        "stats": stats,
+        "title":     data.get("title", ""),
+        "units":     data.get("units", ""),
+        "stats":     stats,
     })
 
 
 @app.route("/series/<series_id>")
 def series(series_id: str):
-    """Fetch live data from FRED and return summary stats."""
-    data = fetch_series(series_id)
-    df = to_dataframe(data)
-    df = moving_average(df)
+    data  = fetch_series(series_id)
+    df    = to_dataframe(data)
+    df    = moving_average(df)
     stats = summary_stats(df)
     return jsonify({"series_id": series_id, "stats": stats})
 
 
 @app.route("/risk/latest")
 def risk_latest():
-    """Return the most recent risk score using cached sample data."""
-    data = load_sample()
-    df = to_dataframe(data)
+    data  = load_sample()
+    df    = to_dataframe(data)
     score = latest_score(df)
     return jsonify(score)
 
 
 @app.route("/risk/history")
 def risk_history():
-    """Return all observations with their risk scores."""
-    data = load_sample()
-    df = to_dataframe(data)
+    data   = load_sample()
+    df     = to_dataframe(data)
     scored = score_series(df)
     history = [
         {"date": date.strftime("%Y-%m-%d"), "value": round(row["value"], 2), "risk": row["risk"]}
@@ -109,28 +94,25 @@ def risk_history():
 
 @app.route("/meta")
 def meta():
-    """Return data range and freshness info."""
-    data = load_sample()
-    df   = to_dataframe(data)
+    data  = load_sample()
+    df    = to_dataframe(data)
     first = df.index[0].strftime("%b %Y")
     last  = df.index[-1].strftime("%b %Y")
-    # Year-over-year comparison
     latest_val = round(df["value"].iloc[-1], 2)
     yoy_val    = round(df["value"].iloc[-13], 2) if len(df) >= 13 else None
-    yoy_change = round(latest_val - yoy_val, 2) if yoy_val else None
+    yoy_change = round(latest_val - yoy_val, 2)  if yoy_val else None
     return jsonify({
-        "range":      f"{first} – {last}",
-        "total":      len(df),
-        "latest":     latest_val,
-        "yoy":        yoy_val,
-        "yoy_change": yoy_change,
+        "range":         f"{first} – {last}",
+        "total":         len(df),
+        "latest":        latest_val,
+        "yoy":           yoy_val,
+        "yoy_change":    yoy_change,
         "yoy_direction": "up" if yoy_change and yoy_change > 0 else "down" if yoy_change and yoy_change < 0 else "flat",
     })
 
 
 @app.route("/insight")
 def insight():
-    """Return a plain-English summary of the current economic situation."""
     data  = load_sample()
     df    = to_dataframe(data)
     stats = summary_stats(df)
@@ -141,31 +123,29 @@ def insight():
     direction = "risen" if stats["change"] > 0 else "fallen"
     change    = abs(stats["change"])
 
-    # Trend: compare last 3 months vs prior 3 months
-    recent = df["value"].iloc[-3:].mean()
-    prior  = df["value"].iloc[-6:-3].mean()
-    trend  = "trending up" if recent > prior else "trending down" if recent < prior else "stable"
-
+    trend_word = score["trend"]
     sentence = (
         f"Unemployment has {direction} from {first_val}% to {last_val}% "
         f"over the past 36 months — currently {change}pp {'higher' if stats['change'] > 0 else 'lower'} "
-        f"than the start of the period. Risk is {score['risk']} and {trend}."
+        f"than the start of the period. Risk is {score['risk']} and {trend_word}."
     )
     return jsonify({
-        "sentence":  sentence,
-        "risk":      score["risk"],
-        "trend":     trend,
-        "change":    stats["change"],
-        "latest":    last_val,
-        "as_of":     stats["latest_date"],
+        "sentence":   sentence,
+        "risk":       score["risk"],
+        "trend":      trend_word,
+        "trend_risk": score["trend_risk"],
+        "composite":  score["composite"],
+        "momentum":   score["momentum_3m"],
+        "change":     stats["change"],
+        "latest":     last_val,
+        "as_of":      stats["latest_date"],
     })
 
 
 @app.route("/risk/distribution")
 def risk_distribution():
-    """Return count of LOW/MEDIUM/HIGH months and percentage breakdown."""
-    data = load_sample()
-    df   = to_dataframe(data)
+    data   = load_sample()
+    df     = to_dataframe(data)
     scored = score_series(df)
     total  = len(scored)
     counts = scored["risk"].value_counts().to_dict()
@@ -179,10 +159,9 @@ def risk_distribution():
 
 @app.route("/timeseries")
 def timeseries():
-    """Return unemployment observations with 3-month moving average for charting."""
     data = load_sample()
-    df = to_dataframe(data)
-    df = moving_average(df, window=3)
+    df   = to_dataframe(data)
+    df   = moving_average(df, window=3)
     result = [
         {
             "date":  date.strftime("%Y-%m-%d"),
@@ -196,7 +175,6 @@ def timeseries():
 
 @app.route("/scatter")
 def scatter():
-    """Return aligned unemployment and inflation pairs for the Phillips Curve."""
     df = load_multi_series()
     result = [
         {
@@ -209,9 +187,33 @@ def scatter():
     return jsonify(result)
 
 
+@app.route("/regression")
+def regression():
+    """OLS regression for the Phillips Curve (inflation ~ unemployment)."""
+    df = load_multi_series()
+    x  = df["unemployment"]
+    y  = df["inflation"]
+    n  = len(df)
+
+    slope     = (n * (x * y).sum() - x.sum() * y.sum()) / (n * (x ** 2).sum() - x.sum() ** 2)
+    intercept = (y.sum() - slope * x.sum()) / n
+    y_pred    = slope * x + intercept
+    ss_res    = ((y - y_pred) ** 2).sum()
+    ss_tot    = ((y - y.mean()) ** 2).sum()
+    r_squared = round(1 - ss_res / ss_tot, 4) if ss_tot != 0 else 0.0
+
+    return jsonify({
+        "slope":     round(float(slope), 4),
+        "intercept": round(float(intercept), 4),
+        "r_squared": float(r_squared),
+        "x_min":     round(float(x.min()), 2),
+        "x_max":     round(float(x.max()), 2),
+        "n":         n,
+    })
+
+
 @app.route("/stats/full")
 def stats_full():
-    """Return extended descriptive statistics for both series."""
     df = load_multi_series()
     result = {}
     for col in df.columns:
@@ -231,8 +233,7 @@ def stats_full():
 
 @app.route("/correlation")
 def correlation():
-    """Return the Pearson correlation between unemployment and inflation."""
-    df = load_multi_series()
+    df   = load_multi_series()
     corr = round(df["unemployment"].corr(df["inflation"]), 3)
     if corr < -0.5:
         interpretation = "Strong negative — as unemployment fell, inflation rose (Phillips Curve holds)"
@@ -259,7 +260,6 @@ def chat():
     if not api_key:
         return jsonify({"error": "ANTHROPIC_API_KEY not configured on the server."}), 503
 
-    # ── Build data context for the system prompt ──
     data   = load_sample()
     df     = to_dataframe(data)
     stats  = summary_stats(df)
@@ -278,38 +278,37 @@ def chat():
     yoy_val    = round(df["value"].iloc[-13], 2) if len(df) >= 13 else None
     yoy_change = round(latest_val - yoy_val, 2)  if yoy_val else None
     yoy_str    = (("+" if yoy_change > 0 else "") + str(yoy_change) + "pp") if yoy_change is not None else "N/A"
-
-    recent = df["value"].iloc[-3:].mean()
-    prior  = df["value"].iloc[-6:-3].mean()
-    trend  = "trending up" if recent > prior else "trending down" if recent < prior else "stable"
-
     date_range = f"{df.index[0].strftime('%b %Y')} to {df.index[-1].strftime('%b %Y')}"
 
     system_prompt = f"""You are an economic analyst assistant embedded in a FinTech risk dashboard. \
-Answer questions about the US unemployment data clearly and concisely. Keep replies to 2–4 sentences \
+Answer questions about the US unemployment data clearly and concisely. Keep replies to 2-4 sentences \
 unless a longer answer genuinely helps. Use the data below — do not invent figures.
 
 === CURRENT DATA SNAPSHOT ===
-Series:          Unemployment Rate (UNRATE), Federal Reserve FRED
-Date range:      {date_range} ({len(df)} months)
-Latest reading:  {stats['latest']}% as of {stats['latest_date']}
-Risk level:      {score['risk']}  (LOW < 4% | MEDIUM 4–6% | HIGH > 6%)
-36-month change: {("+" if stats["change"] > 0 else "") + str(stats["change"])}pp
-Year-over-year:  {yoy_str}
-Mean:            {stats['mean']}%   Min: {stats['min']}%   Max: {stats['max']}%
-Trend (3-month): {trend}
+Series:              Unemployment Rate (UNRATE), Federal Reserve FRED
+Date range:          {date_range} ({len(df)} months)
+Latest reading:      {stats['latest']}% as of {stats['latest_date']}
+Risk level:          {score['risk']}  (LOW < 4% | MEDIUM 4-6% | HIGH > 6%)
+Trend-adjusted risk: {score['trend_risk']} (accounts for direction of movement)
+Composite score:     {score['composite']}/100 (0=very safe, 100=extreme risk)
+36-month change:     {("+" if stats["change"] > 0 else "") + str(stats["change"])}pp
+Year-over-year:      {yoy_str}
+3-month momentum:    {("+" if score["momentum_3m"] > 0 else "") + str(score["momentum_3m"])}pp
+12-month volatility: {score["volatility_12m"]}pp std dev
+Mean:                {stats['mean']}%   Median: {stats['median']}%   Std Dev: {stats['std']}
+Min:                 {stats['min']}%   Max: {stats['max']}%
+Trend direction:     {score['trend']}
 
 Risk distribution over the period:
-  LOW    {dist['LOW']['count']} months  ({dist['LOW']['pct']}%)
-  MEDIUM {dist['MEDIUM']['count']} months  ({dist['MEDIUM']['pct']}%)
-  HIGH   {dist['HIGH']['count']} months  ({dist['HIGH']['pct']}%)
+  LOW    {dist['LOW']['count']} months ({dist['LOW']['pct']}%)
+  MEDIUM {dist['MEDIUM']['count']} months ({dist['MEDIUM']['pct']}%)
+  HIGH   {dist['HIGH']['count']} months ({dist['HIGH']['pct']}%)
 
 Pearson correlation with CPI inflation (YoY): {corr}
-  (negative = inverse relationship; classic Phillips Curve predicts r < 0)
+  (negative = inverse relationship; Phillips Curve predicts r < 0)
 """
 
     messages = [*history, {"role": "user", "content": message}]
-
     client   = anthropic.Anthropic(api_key=api_key)
     response = client.messages.create(
         model="claude-haiku-4-5-20251001",

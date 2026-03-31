@@ -852,8 +852,8 @@
             <div class="i-stat-sub">3-month</div>
           </div>
           <div class="insight-stat">
-            <div class="i-stat-label">Data range</div>
-            <div class="i-stat-value" style="font-size:13px" id="stat-range">—</div>
+            <div class="i-stat-label">Composite Risk</div>
+            <div class="i-stat-value" id="stat-range">—</div>
             <div class="i-stat-sub" id="stat-total"></div>
           </div>
         </div>
@@ -965,6 +965,7 @@
 
   // ── Insight + meta → hero stats ──
   async function loadInsight() {
+    try {
     const [insight, meta] = await Promise.all([
       fetch('/insight').then(r => r.json()),
       fetch('/meta').then(r => r.json()),
@@ -983,21 +984,26 @@
 
     const trendWord = insight.trend.replace('trending ', '');
     document.getElementById('stat-trend').textContent = trendWord;
-    document.getElementById('stat-range').textContent = meta.range;
-    document.getElementById('stat-total').textContent = meta.total + ' months';
+    document.getElementById('stat-range').textContent  = insight.composite + ' / 100';
+    document.getElementById('stat-total').textContent  = 'composite risk score';
+    } catch(e) { document.getElementById('insight-text').textContent = 'Could not load insight.'; console.error('loadInsight', e); }
   }
 
   // ── Risk badge ──
   async function loadRisk() {
+    try {
     const data  = await fetch('/risk/latest').then(r => r.json());
     const badge = document.getElementById('risk-badge');
     badge.textContent = data.risk;
     badge.className   = 'risk-verdict ' + data.risk;
     document.getElementById('risk-value').textContent = data.value + '% unemployment  ·  ' + data.date;
+    // composite score shown via loadInsight, no extra element needed
+    } catch(e) { console.error('loadRisk', e); }
   }
 
   // ── Trend chart (scrollable) ──
   async function loadTrendChart() {
+    try {
     const data = await fetch('/timeseries').then(r => r.json());
 
     const wrapper = document.getElementById('trend-chart-wrapper');
@@ -1121,99 +1127,99 @@
         }
       }
     });
+    } catch(e) { console.error('loadTrendChart', e); }
   }
 
-  // ── Phillips Curve ──
+  // ── Phillips Curve chart ──
   async function loadPhillipsChart() {
-    const data = await fetch('/scatter').then(r => r.json());
+    try {
+      const [data, reg] = await Promise.all([
+        fetch('/scatter').then(r => r.json()),
+        fetch('/regression').then(r => r.json()),
+      ]);
 
-    const riskColor = u => u >= 6 ? HIGH_C : u >= 4 ? MED_C : LOW_C;
+      const riskColor = u => u >= 6 ? HIGH_C : u >= 4 ? MED_C : LOW_C;
+      const { slope, intercept, x_min, x_max } = reg;
 
-    const n   = data.length;
-    const sx  = data.reduce((a,d) => a + d.unemployment, 0);
-    const sy  = data.reduce((a,d) => a + d.inflation,    0);
-    const sx2 = data.reduce((a,d) => a + d.unemployment ** 2, 0);
-    const sxy = data.reduce((a,d) => a + d.unemployment * d.inflation, 0);
-    const slope     = (n*sxy - sx*sy) / (n*sx2 - sx**2);
-    const intercept = (sy - slope*sx) / n;
-    const xMin = Math.min(...data.map(d => d.unemployment));
-    const xMax = Math.max(...data.map(d => d.unemployment));
-
-    new Chart(document.getElementById('phillips-chart'), {
-      type: 'scatter',
-      data: {
-        datasets: [
-          {
-            label: 'Monthly observation',
-            data: data.map(d => ({
-              x: d.unemployment, y: d.inflation, date: d.date,
-              risk: d.unemployment >= 6 ? 'HIGH' : d.unemployment >= 4 ? 'MEDIUM' : 'LOW',
-            })),
-            backgroundColor: data.map(d => riskColor(d.unemployment) + 'cc'),
-            borderColor: SURFACE,
-            borderWidth: 1.5,
-            pointRadius: 6,
-            pointHoverRadius: 9,
+      new Chart(document.getElementById('phillips-chart'), {
+        type: 'scatter',
+        data: {
+          datasets: [
+            {
+              label: 'Monthly observation',
+              data: data.map(d => ({
+                x: d.unemployment, y: d.inflation, date: d.date,
+                risk: d.unemployment >= 6 ? 'HIGH' : d.unemployment >= 4 ? 'MEDIUM' : 'LOW',
+              })),
+              backgroundColor: data.map(d => riskColor(d.unemployment) + 'cc'),
+              borderColor: SURFACE,
+              borderWidth: 1.5,
+              pointRadius: 6,
+              pointHoverRadius: 9,
+            },
+            {
+              label: 'Regression',
+              data: [
+                { x: x_min - 0.15, y: slope*(x_min-0.15) + intercept },
+                { x: x_max + 0.15, y: slope*(x_max+0.15) + intercept },
+              ],
+              type: 'line',
+              borderColor: BRIGHT + '28',
+              borderWidth: 1.5,
+              borderDash: [5, 4],
+              pointRadius: 0,
+              fill: false,
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          animation: { duration: 700 },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#1a1816',
+              titleColor: '#a09890',
+              bodyColor: '#f0ece8',
+              borderColor: '#3a3330',
+              borderWidth: 1,
+              padding: 13,
+              cornerRadius: 6,
+              filter: item => item.datasetIndex === 0,
+              callbacks: {
+                title: items => items[0].raw.date,
+                label: item => [
+                  `  Unemployment: ${item.raw.x}%`,
+                  `  Inflation (YoY): ${item.raw.y}%`,
+                  `  Risk: ${item.raw.risk}`,
+                ]
+              }
+            }
           },
-          {
-            label: 'Regression',
-            data: [
-              { x: xMin - 0.15, y: slope*(xMin-0.15) + intercept },
-              { x: xMax + 0.15, y: slope*(xMax+0.15) + intercept },
-            ],
-            type: 'line',
-            borderColor: BRIGHT + '28',
-            borderWidth: 1.5,
-            borderDash: [5, 4],
-            pointRadius: 0,
-            fill: false,
-          }
-        ]
-      },
-      options: {
-        responsive: true,
-        animation: { duration: 700 },
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            backgroundColor: '#1a1816',
-            titleColor: '#a09890',
-            bodyColor: '#f0ece8',
-            borderColor: '#3a3330',
-            borderWidth: 1,
-            padding: 13,
-            cornerRadius: 6,
-            filter: item => item.datasetIndex === 0,
-            callbacks: {
-              title: items => items[0].raw.date,
-              label: item => [
-                `  Unemployment: ${item.raw.x}%`,
-                `  Inflation (YoY): ${item.raw.y}%`,
-                `  Risk: ${item.raw.risk}`,
-              ]
+          scales: {
+            x: {
+              grid: { color: BORDER },
+              ticks: { callback: v => v + '%' },
+              title: { display: true, text: 'Unemployment Rate (%)', color: '#a09890' },
+              border: { color: BORDER },
+            },
+            y: {
+              grid: { color: BORDER },
+              ticks: { callback: v => v + '%' },
+              title: { display: true, text: 'CPI Inflation YoY (%)', color: '#a09890' },
+              border: { color: BORDER },
             }
           }
-        },
-        scales: {
-          x: {
-            grid: { color: BORDER },
-            ticks: { callback: v => v + '%' },
-            title: { display: true, text: 'Unemployment Rate (%)', color: '#a09890' },
-            border: { color: BORDER },
-          },
-          y: {
-            grid: { color: BORDER },
-            ticks: { callback: v => v + '%' },
-            title: { display: true, text: 'CPI Inflation YoY (%)', color: '#a09890' },
-            border: { color: BORDER },
-          }
         }
-      }
-    });
+      });
+    } catch(e) {
+      console.error('loadPhillipsChart', e);
+    }
   }
 
   // ── Correlation (inline in Phillips card) ──
   async function loadCorrelation() {
+    try {
     const data = await fetch('/correlation').then(r => r.json());
     const cls  = data.correlation < -0.3 ? 'corr-neg'
                : data.correlation >  0.3 ? 'corr-pos' : 'corr-neu';
@@ -1223,10 +1229,12 @@
          <div class="corr-label">Pearson Correlation</div>
          <div class="corr-text">${data.interpretation}</div>
        </div>`;
+    } catch(e) { console.error('loadCorrelation', e); }
   }
 
   // ── Full statistics ──
   async function loadFullStats() {
+    try {
     const data   = await fetch('/stats/full').then(r => r.json());
     const labels = { count:'Count', mean:'Mean', std:'Std Dev', min:'Min',
                      q1:'Q1', median:'Median', q3:'Q3', max:'Max' };
@@ -1244,10 +1252,12 @@
         </table>
       </div>`;
     }).join('');
+    } catch(e) { console.error('loadFullStats', e); }
   }
 
   // ── Distribution bar ──
   async function loadDistribution() {
+    try {
     const data   = await fetch('/risk/distribution').then(r => r.json());
     const levels = ['LOW', 'MEDIUM', 'HIGH'];
     document.getElementById('dist-bar').innerHTML = levels.map(l =>
@@ -1259,6 +1269,7 @@
         ${l} — <span class="dist-count">${data[l].count}mo</span>&nbsp;(${data[l].pct}%)
       </div>`
     ).join('');
+    } catch(e) { console.error('loadDistribution', e); }
   }
 
   // ── Sortable table ──
@@ -1288,6 +1299,7 @@
 
   // ── Risk history ──
   async function loadHistory() {
+    try {
     const data = await fetch('/risk/history').then(r => r.json());
     const rows = data.history.map(row =>
       `<tr>
@@ -1302,6 +1314,7 @@
         <tbody>${rows}</tbody>
       </table>`;
     makeSortable(document.getElementById('history-tbl'));
+    } catch(e) { console.error('loadHistory', e); }
   }
 
   // ── Chat ──
@@ -1409,13 +1422,15 @@
   // Welcome message
   appendMsg('assistant', 'Ask me anything about the unemployment data — risk level, trends, year-over-year, or what the Phillips Curve relationship means.');
 
-  // ── Boot ──
-  Promise.all([
-    loadInsight(), loadRisk(),
-    loadFullStats(), loadCorrelation(),
-    loadDistribution(), loadHistory(),
-    loadTrendChart(), loadPhillipsChart(),
-  ]);
+  // ── Boot — independent calls so one failure never blocks another ──
+  loadInsight();
+  loadRisk();
+  loadFullStats();
+  loadCorrelation();
+  loadDistribution();
+  loadHistory();
+  loadTrendChart();
+  loadPhillipsChart();
 </script>
 
 </body>
