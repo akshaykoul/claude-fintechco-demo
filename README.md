@@ -26,18 +26,19 @@ Fetches 36 months of US economic data from the Federal Reserve (FRED), runs risk
 # 1. Install dependencies
 pip3 install -r requirements.txt
 
-# 2. Start the dashboard
-FRED_API_KEY=fe5e52752facfa205424b1aa90c52c39 \
-ANTHROPIC_API_KEY=<your-key> \
-python3 src/api.py
+# 2. Copy and populate the env file
+cp .env.example .env   # then fill in your keys
 
-# 3. Open http://127.0.0.1:5000
+# 3. Start the dashboard
+source .env && python3 src/api.py
+
+# 4. Open http://127.0.0.1:5000
 ```
 
 ## Refresh live data
 
 ```bash
-FRED_API_KEY=fe5e52752facfa205424b1aa90c52c39 python3 src/refresh_data.py
+source .env && python3 src/refresh_data.py
 ```
 
 ## Run tests
